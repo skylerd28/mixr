@@ -67,7 +67,8 @@ function NavIcon({
 
 export function Sidebar() {
   const { pathname } = useLocation();
-  const profileNavActive = pathname === "/" || pathname === "/edit";
+  const profileNavActive =
+    pathname === "/profile" || pathname === "/edit";
   const { behavior, toggleExpanded, setToggleExpanded } = useSidebarPrefs();
   const [hoverExpanded, setHoverExpanded] = useState(false);
   const isExpanded = behavior === "toggle" ? toggleExpanded : hoverExpanded;
@@ -165,7 +166,7 @@ export function Sidebar() {
             )}
           </NavLink>
           <NavLink
-            to="/"
+            to="/profile"
             end
             className={({ isActive }) =>
               navLinkClass({

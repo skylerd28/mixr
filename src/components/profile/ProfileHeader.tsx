@@ -102,7 +102,7 @@ function ProfileMoreMenu({ isEditView }: { isEditView: boolean }) {
               className="flex w-full px-3 py-2.5 text-left text-[13px] font-medium text-white transition hover:bg-white/10"
               onClick={() => {
                 setOpen(false);
-                navigate("/");
+                navigate("/profile");
               }}
             >
               View profile
