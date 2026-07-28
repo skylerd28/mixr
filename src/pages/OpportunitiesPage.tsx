@@ -11,7 +11,7 @@ export function OpportunitiesPage() {
       <OpportunitiesTopBar />
       <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-4 py-6 sm:px-6 lg:flex-row lg:items-start lg:gap-8 lg:px-8 lg:py-8">
         <div className="min-w-0 flex-1">
-          <header className="mb-5">
+          <header className="mb-5 hidden lg:block">
             <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Opportunities
             </h1>
@@ -33,7 +33,7 @@ export function OpportunitiesPage() {
             >
               Recommended for you
             </h2>
-            <p className="mt-0.5 text-[13px] text-mixr-muted">
+            <p className="mt-0.5 hidden text-[13px] text-mixr-muted lg:block">
               Opportunities matched to your profile and activity.
             </p>
 

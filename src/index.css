@@ -4,8 +4,10 @@
 
 :root {
   color-scheme: dark;
-  /** Default profile accent (violet); overridden on profile pages */
+  /** Logged-in user's accent; public profiles may override locally */
   --mixr-accent-rgb: 168 85 247;
+  /** Floating pill nav: bar height + bottom margin + safe area */
+  --mixr-bottom-nav-height: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 body {

@@ -16,7 +16,8 @@ export function DiscoverFilterPills() {
   const [active, setActive] = useState<DiscoverFilterId>("for-you");
 
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Discover filters">
+    <div className="hidden lg:block" role="tablist" aria-label="Discover filters">
+      <div className="flex flex-wrap gap-2">
       {discoverFilters.map((filter) => {
         const Icon = filterIcons[filter.id];
         const isActive = active === filter.id;
@@ -46,6 +47,7 @@ export function DiscoverFilterPills() {
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

@@ -3,12 +3,12 @@
 import harleyAvatar from "@brand/Harley Voss - Image 1.png";
 import islandImg from "@brand/island.jpg";
 import observeImg from "@brand/observe.jpg";
-import harleyMediaB from "@brand/Harley Voss - Image 4.png";
-import brayImg from "@brand/bray.jpeg";
-import hateMeAlbumArt from "@brand/Hate Me Album Art.png";
+import brayAvatar from "@brand/bray2.jpg";
 import mixrIcon from "@brand/Mixr Icon White.png";
 import billboardIcon from "@brand/billboard_hot100-e1470311291662-2.png";
 import forbesIcon from "@brand/31jrwui2AFL.jpg";
+import { streamableTracks } from "@/data/streamableTracks";
+
 export const discoverFilters = [
   { id: "for-you", label: "For You" },
   { id: "people", label: "People" },
@@ -32,9 +32,10 @@ export const peopleToKnow = [
   {
     id: "bray-knapp",
     name: "Bray Knapp",
-    role: "DJ & Producer",
+    role: "Singer · Producer · Engineer",
     mutual: "1 Mutual Gig",
-    avatarSrc: brayImg,
+    avatarSrc: brayAvatar,
+    profileHref: "/u/bray-knapp",
     verified: true,
   },
   {
@@ -60,21 +61,21 @@ export const peopleToKnow = [
 export const trendingAudio = [
   {
     id: "t1",
-    title: "Run In",
-    artist: "Harley Voss",
-    coverSrc: harleyMediaB,
-    duration: "2:58",
+    title: streamableTracks.higher.title,
+    artist: streamableTracks.higher.artist,
+    coverSrc: streamableTracks.higher.cover,
+    duration: streamableTracks.higher.duration,
     ago: "2h",
-    seed: "Run In",
+    spotifyUri: streamableTracks.higher.spotifyUri,
   },
   {
     id: "t2",
-    title: "Hate Me",
-    artist: "Bray Knapp",
-    coverSrc: hateMeAlbumArt,
-    duration: "1:30",
+    title: streamableTracks.hateMe.title,
+    artist: streamableTracks.hateMe.artist,
+    coverSrc: streamableTracks.hateMe.cover,
+    duration: streamableTracks.hateMe.duration,
     ago: "1d",
-    seed: "Hate Me",
+    spotifyUri: streamableTracks.hateMe.spotifyUri,
   },
 ] as const;
 
@@ -110,10 +111,11 @@ export const trendingPeople = [
   {
     id: "p2",
     name: "Bray Knapp",
-    role: "DJ & Producer",
-    avatarSrc: brayImg,
+    role: "Singer · Producer · Engineer",
+    avatarSrc: brayAvatar,
     mutual: "1 Mutual Gig",
     ago: "4h",
+    profileHref: "/u/bray-knapp",
   },
 ] as const;
 
@@ -200,11 +202,11 @@ export const spotlight = {
     verified: true,
   },
   release: {
-    title: "Hate Me",
-    artist: "Bray Knapp",
-    imageSrc: hateMeAlbumArt,
-    duration: "1:30",
-    seed: "Hate Me spotlight",
+    title: streamableTracks.hateMe.title,
+    artist: streamableTracks.hateMe.artist,
+    imageSrc: streamableTracks.hateMe.cover,
+    duration: streamableTracks.hateMe.duration,
+    spotifyUri: streamableTracks.hateMe.spotifyUri,
   },
   opportunity: {
     title: "The Observatory",

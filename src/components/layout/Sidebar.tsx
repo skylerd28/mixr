@@ -41,7 +41,7 @@ function navLinkClass({
     itemBase,
     isExpanded ? "gap-2.5 px-2.5 justify-start" : "justify-center px-2",
     isActive
-      ? "bg-mixr-nav-active text-white shadow-sm shadow-black/20"
+      ? "bg-mixr-accent/15 text-white shadow-sm shadow-black/20"
       : "text-mixr-nav-muted hover:bg-white/[0.035] hover:text-neutral-100"
   );
 }
@@ -57,7 +57,9 @@ function NavIcon({
     <span
       className={cn(
         "flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:h-5 [&>svg]:w-5",
-        isActive ? "text-white" : "text-neutral-500 group-hover:text-neutral-300"
+        isActive
+          ? "text-mixr-accent"
+          : "text-neutral-500 group-hover:text-neutral-300"
       )}
     >
       {children}
@@ -78,7 +80,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-0 h-[100dvh] shrink-0",
+        "sticky top-0 hidden h-[100dvh] shrink-0 lg:block",
         isHoverMode ? "z-[90]" : "z-0",
         isHoverMode ? "w-[74px] overflow-visible" : "transition-[width] duration-200",
         !isHoverMode && (isExpanded ? "w-[200px]" : "w-[74px]")
@@ -306,7 +308,7 @@ export function Sidebar() {
               className={cn(
                 "rounded-lg p-2 transition",
                 pathname === "/settings"
-                  ? "bg-mixr-nav-active text-white shadow-sm shadow-black/20"
+                  ? "bg-mixr-accent/15 text-mixr-accent shadow-sm shadow-black/20"
                   : "text-mixr-nav-muted hover:bg-white/[0.035] hover:text-neutral-100"
               )}
               title="Settings"

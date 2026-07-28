@@ -3,7 +3,6 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -26,19 +25,20 @@ const ProfileAccentContext = createContext<ProfileAccentContextValue | null>(
   null
 );
 
+function applyAccentToDocument(selection: AccentSelection) {
+  document.documentElement.style.setProperty(
+    "--mixr-accent-rgb",
+    rgbForAccentSelection(selection)
+  );
+}
+
 export function ProfileAccentProvider({ children }: { children: ReactNode }) {
-  const shellRef = useRef<HTMLDivElement>(null);
   const [accentSelection, setAccentSelection] = useState<AccentSelection>(
     readStoredAccentSelection
   );
 
   useLayoutEffect(() => {
-    const el = shellRef.current;
-    if (!el) return;
-    el.style.setProperty(
-      "--mixr-accent-rgb",
-      rgbForAccentSelection(accentSelection)
-    );
+    applyAccentToDocument(accentSelection);
   }, [accentSelection]);
 
   useEffect(() => {
@@ -62,9 +62,7 @@ export function ProfileAccentProvider({ children }: { children: ReactNode }) {
         setCustomAccent,
       }}
     >
-      <div ref={shellRef} className="flex min-h-screen bg-mixr-bg">
-        {children}
-      </div>
+      <div className="flex min-h-screen bg-mixr-bg">{children}</div>
     </ProfileAccentContext.Provider>
   );
 }

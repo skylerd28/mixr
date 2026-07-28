@@ -1,17 +1,17 @@
 import { Bell, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
-import kendraProfilePic from "@brand/Kendra Profile Pic.JPG";
 
+/** Desktop-only top bar — mobile relies on bottom nav and in-page headers. */
 export function HomeTopBar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 border-b border-mixr-border bg-mixr-bg/90 backdrop-blur-md",
+        "sticky top-0 z-30 hidden border-b border-mixr-border bg-mixr-bg/90 backdrop-blur-md lg:block",
         "supports-[backdrop-filter]:bg-mixr-bg/75"
       )}
     >
-      <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
-        <div className="relative min-h-[40px] min-w-0 flex-1 basis-[min(100%,20rem)] sm:basis-[min(100%,28rem)]">
+      <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+        <div className="relative min-h-[40px] min-w-0 flex-1">
           <label htmlFor="mixr-home-search" className="sr-only">
             Search Mixr
           </label>
@@ -35,7 +35,7 @@ export function HomeTopBar() {
           </kbd>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             className={cn(
@@ -56,20 +56,6 @@ export function HomeTopBar() {
             <span className="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-mixr-accent px-1 text-[10px] font-bold leading-none text-white">
               2
             </span>
-          </button>
-
-          <button
-            type="button"
-            className="rounded-full p-0.5 ring-2 ring-transparent transition hover:ring-mixr-accent/40"
-            aria-label="Account menu"
-          >
-            <img
-              src={kendraProfilePic}
-              alt=""
-              className="h-9 w-9 rounded-full object-cover"
-              width={36}
-              height={36}
-            />
           </button>
         </div>
       </div>

@@ -1,3 +1,6 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+
 /** Deterministic PRNG for stable SSR/client bars per track */
 function mulberry32(seed: number) {
   return function next() {
@@ -29,10 +32,8 @@ function naturalHeights(seedStr: string): number[] {
 
   for (let i = 0; i < BAR_COUNT; i++) {
     const t = i / (BAR_COUNT - 1);
-    // soft “energy” bias — still lets edges breathe (not a single peak)
     const energy = 0.42 + 0.58 * Math.pow(Math.sin(Math.PI * t), 0.55);
 
-    // multi-frequency wiggle (song-like variation)
     const w1 = Math.sin(t * Math.PI * 14 + rnd() * 4);
     const w2 = Math.sin(t * Math.PI * 27 + rnd() * 3) * 0.55;
     const w3 = Math.sin(t * Math.PI * 41 + rnd() * 5) * 0.32;
@@ -49,7 +50,6 @@ function naturalHeights(seedStr: string): number[] {
     prev = h * 0.78 + rnd() * 3.5;
   }
 
-  // tiny neighbor blend: keeps spikes readable without turning into a bell curve
   return raw.map((h, i) => {
     const a = raw[i - 1] ?? h;
     const b = raw[i + 1] ?? h;
@@ -57,27 +57,178 @@ function naturalHeights(seedStr: string): number[] {
   });
 }
 
-export function ReleaseWaveform({ seed }: { seed: string }) {
-  const heights = naturalHeights(seed);
+type ReleaseWaveformProps = {
+  seed: string;
+  /** 0–1 playback progress when this track is active. */
+  progress?: number;
+  isPlaying?: boolean;
+  /** When true, waveform is interactive (scrub / seek). */
+  interactive?: boolean;
+  onSeek?: (progress: number) => void;
+  onScrubStart?: () => void;
+  onScrubEnd?: (progress: number) => void;
+};
+
+export function ReleaseWaveform({
+  seed,
+  progress = 0,
+  isPlaying = false,
+  interactive = false,
+  onSeek,
+  onScrubStart,
+  onScrubEnd,
+}: ReleaseWaveformProps) {
+  const heights = useMemo(() => naturalHeights(seed), [seed]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrubbingRef = useRef(false);
+  const scrubProgressRef = useRef<number | null>(null);
+  const onSeekRef = useRef(onSeek);
+  const onScrubEndRef = useRef(onScrubEnd);
+  const [scrubProgress, setScrubProgress] = useState<number | null>(null);
+  const [tick, setTick] = useState(0);
+
+  onSeekRef.current = onSeek;
+  onScrubEndRef.current = onScrubEnd;
+
+  const displayProgress = scrubProgress ?? progress;
+  const clamped = Math.max(0, Math.min(1, displayProgress));
+  const playheadIndex =
+    clamped > 0 ? Math.min(BAR_COUNT - 1, Math.floor(clamped * BAR_COUNT)) : -1;
+  const active = isPlaying || clamped > 0 || scrubProgress !== null;
+
+  useEffect(() => {
+    if (!isPlaying && scrubProgress === null) return;
+    let raf = 0;
+    const loop = () => {
+      setTick((t) => t + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [isPlaying, scrubProgress]);
+
+  const progressFromClientX = (clientX: number) => {
+    const el = rootRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return 0;
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  };
+
+  useEffect(() => {
+    if (!interactive) return;
+
+    const onMove = (e: PointerEvent) => {
+      if (!scrubbingRef.current) return;
+      const p = progressFromClientX(e.clientX);
+      scrubProgressRef.current = p;
+      setScrubProgress(p);
+      onSeekRef.current?.(p);
+    };
+
+    const onUp = () => {
+      if (!scrubbingRef.current) return;
+      scrubbingRef.current = false;
+      const p = scrubProgressRef.current ?? 0;
+      scrubProgressRef.current = null;
+      setScrubProgress(null);
+      onScrubEndRef.current?.(p);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [interactive]);
+
+  void tick;
 
   return (
     <div
-      className="grid w-full min-w-0 items-end gap-x-[2px] gap-y-0 sm:gap-x-[2.5px]"
+      ref={rootRef}
+      role={interactive ? "slider" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? "Seek in track" : undefined}
+      aria-valuemin={interactive ? 0 : undefined}
+      aria-valuemax={interactive ? 100 : undefined}
+      aria-valuenow={interactive ? Math.round(clamped * 100) : undefined}
+      aria-hidden={interactive ? undefined : true}
+      className={cn(
+        "grid w-full min-w-0 touch-none items-end gap-x-[2px] gap-y-0 sm:gap-x-[2.5px]",
+        interactive &&
+          "cursor-ew-resize outline-none focus-visible:ring-1 focus-visible:ring-mixr-accent/50"
+      )}
       style={{
         gridTemplateColumns: `repeat(${BAR_COUNT}, minmax(0, 1fr))`,
       }}
-      aria-hidden
+      onPointerDown={(e) => {
+        if (!interactive || !onSeek) return;
+        e.preventDefault();
+        scrubbingRef.current = true;
+        const p = progressFromClientX(e.clientX);
+        scrubProgressRef.current = p;
+        setScrubProgress(p);
+        onScrubStart?.();
+        onSeek(p);
+      }}
+      onKeyDown={(e) => {
+        if (!interactive || !onSeek) return;
+        const step = e.shiftKey ? 0.1 : 0.03;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const next = Math.min(1, clamped + step);
+          onSeek(next);
+          onScrubEnd?.(next);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const next = Math.max(0, clamped - step);
+          onSeek(next);
+          onScrubEnd?.(next);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          onSeek(0);
+          onScrubEnd?.(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          onSeek(1);
+          onScrubEnd?.(1);
+        }
+      }}
     >
       {heights.map((h, i) => {
         const norm = (h - MIN_H) / (MAX_H - MIN_H);
-        const opacity = 0.42 + norm * 0.52;
+        const played = active && i <= playheadIndex;
+        const dist = playheadIndex < 0 ? 99 : Math.abs(i - playheadIndex);
+        const nearHead = isPlaying && dist <= 3;
+        const bounce =
+          nearHead || scrubProgress !== null
+            ? 1 +
+              Math.sin(tick * 0.22 + i * 0.55) *
+                (nearHead ? 0.18 : 0.06) *
+                (isPlaying || scrubProgress !== null ? 1 : 0)
+            : 1;
+        const atPlayhead =
+          (isPlaying || scrubProgress !== null) && i === playheadIndex;
+        const idleOpacity = 0.42 + norm * 0.52;
+        const opacity = !active
+          ? idleOpacity
+          : played
+            ? 0.78 + norm * 0.22
+            : 0.2 + norm * 0.16;
+
         return (
           <span
             key={i}
-            className="min-w-0 self-end justify-self-stretch rounded-[1px] bg-mixr-accent"
+            className="min-w-0 self-end justify-self-stretch rounded-[1px] bg-mixr-accent will-change-transform"
             style={{
-              height: `${h}px`,
+              height: `${Math.max(MIN_H, Math.min(MAX_H + 4, h * bounce))}px`,
               opacity,
+              transform: atPlayhead ? "scaleY(1.2)" : undefined,
+              transformOrigin: "bottom",
             }}
           />
         );

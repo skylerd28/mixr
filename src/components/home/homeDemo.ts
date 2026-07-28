@@ -1,7 +1,7 @@
 /** Static demo content for the Home feed — replace with API data later. */
 
 import harleyAvatar from "@brand/Harley Voss - Image 1.png";
-import brayImg from "@brand/bray.jpeg";
+import brayAvatar from "@brand/bray2.jpg";
 import billboardIcon from "@brand/billboard_hot100-e1470311291662-2.png";
 import forbesIcon from "@brand/31jrwui2AFL.jpg";
 import mbwIcon from "@brand/ab6765630000ba8a5fa97e8c97c4cff81a70aaab.jpeg";
@@ -17,9 +17,9 @@ export const peopleYouMayKnow = [
   {
     id: "bray-knapp",
     name: "Bray Knapp",
-    role: "DJ & producer",
+    role: "Singer · producer · engineer",
     mutual: "1 Mutual Gig",
-    avatarSrc: brayImg,
+    avatarSrc: brayAvatar,
   },
 ] as const;
 

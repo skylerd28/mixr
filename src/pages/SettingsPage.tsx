@@ -1,3 +1,4 @@
+import { MobilePageChrome } from "@/components/layout/MobilePageChrome";
 import { cn, widgetHoverMotion } from "@/lib/cn";
 import { useSidebarPrefs, type SidebarBehavior } from "@/context/SidebarPrefsContext";
 
@@ -24,8 +25,10 @@ export function SettingsPage() {
   const { behavior, setBehavior, toggleExpanded, setToggleExpanded } = useSidebarPrefs();
 
   return (
-    <div className="min-h-screen px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-10">
-      <header className="mb-6 max-w-3xl">
+    <div className="min-h-screen">
+      <MobilePageChrome title="Settings" backTo="/profile" />
+      <div className="px-4 pb-12 pt-4 sm:px-6 sm:pt-8 lg:px-10">
+      <header className="mb-6 hidden max-w-3xl lg:block">
         <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Settings</h1>
         <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-mixr-muted">
           Personalize how your Mixr workspace behaves.
@@ -98,6 +101,7 @@ export function SettingsPage() {
           </div>
         ) : null}
       </section>
+      </div>
     </div>
   );
 }

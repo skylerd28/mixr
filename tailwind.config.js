@@ -14,8 +14,6 @@ export default {
           muted: "#737373",
           /** Rail — dark bluish gray vs pure black canvas */
           sidebar: "#1a1f28",
-          /** Active nav pill — muted dark purple */
-          "nav-active": "#2a2438",
           /** Divider lines between nav groups (cool gray) */
           "sidebar-divider": "#323945",
           /** Rail / upgrade card inner border */
